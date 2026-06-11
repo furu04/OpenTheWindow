@@ -1,0 +1,86 @@
+{{define "admin_settings"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+{{template "admin-nav" .}}
+<main class="main">
+  <div class="container">
+    <div class="page-header">
+      <h1>設定</h1>
+    </div>
+
+    {{template "flashes" .}}
+
+    <section class="card">
+      <form method="post" action="/admin/settings">
+        {{.CSRFField}}
+        <div class="form-grid">
+          <div class="field">
+            <label for="display_name">表示名</label>
+            <input class="input" type="text" id="display_name" name="display_name" maxlength="100" value="{{.Settings.DisplayName}}" placeholder="公開ページに表示する名前">
+          </div>
+          <div class="field">
+            <label for="target_minutes">1日の目標時間（分）</label>
+            <input class="input" type="number" id="target_minutes" name="target_minutes" min="0" max="1440" value="{{.Settings.TargetMinutes}}" required>
+          </div>
+          <div class="field">
+            <label for="rollover_hour">学習日の切り替え時刻</label>
+            <select class="select" id="rollover_hour" name="rollover_hour" required>
+              {{range $h := seq 0 23}}
+              <option value="{{$h}}"{{if eq $h $.Settings.RolloverHour}} selected{{end}}>{{$h}}:00</option>
+              {{end}}
+            </select>
+          </div>
+          <div class="field">
+            <label for="shame_hour">サボり判定時刻</label>
+            <select class="select" id="shame_hour" name="shame_hour" required>
+              {{range $h := seq 0 23}}
+              <option value="{{$h}}"{{if eq $h $.Settings.ShameHour}} selected{{end}}>{{$h}}:00 以降</option>
+              {{end}}
+            </select>
+          </div>
+          <div class="field">
+            <label for="start_date">使用開始日</label>
+            <input class="input" type="date" id="start_date" name="start_date" value="{{.Settings.StartDate}}">
+            <small class="hint">設定すると、この日付より前のタイムラインは公開ページに表示されません。空欄なら制限なし。</small>
+          </div>
+          <div class="field">
+            <label>タイムゾーン</label>
+            <input class="input" type="text" value="{{.Timezone}}" disabled>
+          </div>
+        </div>
+        <fieldset class="field field-fieldset">
+          <legend>公開API（外部公開・read-only）</legend>
+          <label class="checkbox">
+            <input type="checkbox" name="api_enabled" value="1"{{if .Settings.APIEnabled}} checked{{end}}>
+            公開read APIを有効にする
+          </label>
+          <small class="hint">無効にすると <code>/api/v1/*</code> は 404 を返し、APIの存在自体を秘匿します。APIは認証不要・read-onlyで、公開プロフィールと同じデータのみを返します（非公開メモ・レコードは含みません）。</small>
+
+          <label for="api_allowed_origins" class="field-mt-sm">CORS許可オリジン</label>
+          <textarea class="input" id="api_allowed_origins" name="api_allowed_origins" rows="3" placeholder="https://example.com&#10;https://app.example.com">{{.Settings.APIAllowedOrigins}}</textarea>
+          <small class="hint">第三者の<strong>ブラウザ</strong>フロントエンドからの cross-origin 呼び出しを許可するオリジン（カンマまたは改行区切り）。空欄なら same-origin のみ。<code>*</code> で全許可（認証情報を載せないため安全）。サーバ間・Bot・curl からの取得はCORS非対象のため本設定に依らず可能です。</small>
+
+          {{if .Settings.APIEnabled}}
+          <small class="hint hint-mt">エンドポイント:
+            <code>{{.PublicURL}}/api/v1/profile</code>,
+            <code>/stats</code>,
+            <code>/timeline</code>
+          </small>
+          {{end}}
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">保存する</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+{{template "admin-footer" .}}
+</body>
+</html>
+{{end}}

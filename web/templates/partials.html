@@ -1,0 +1,93 @@
+{{define "head"}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Meta.Title}}</title>
+{{if .Meta.CanonicalURL}}
+<meta name="description" content="{{.Meta.Description}}">
+<link rel="canonical" href="{{.Meta.CanonicalURL}}">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{.Meta.Title}}">
+<meta property="og:description" content="{{.Meta.Description}}">
+<meta property="og:url" content="{{.Meta.CanonicalURL}}">
+{{if .Meta.ImageURL}}
+<meta property="og:image" content="{{.Meta.ImageURL}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{{end}}
+{{else}}
+<meta name="robots" content="noindex, nofollow">
+{{end}}
+<script src="/static/js/theme.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+{{end}}
+
+{{define "theme-toggle"}}
+<div class="theme-select" data-theme-select>
+  <button type="button" class="theme-select-trigger" aria-haspopup="listbox" aria-expanded="false" title="テーマ設定">
+    <span class="theme-select-value">ライトテーマ</span>
+    <span class="theme-select-arrow" aria-hidden="true"></span>
+  </button>
+  <ul class="theme-select-menu" role="listbox" aria-label="テーマを選択" hidden>
+    <li class="theme-select-option" role="option" tabindex="-1" data-value="light" aria-selected="true">ライトテーマ</li>
+    <li class="theme-select-option" role="option" tabindex="-1" data-value="dark" aria-selected="false">ダークテーマ</li>
+    <li class="theme-select-option" role="option" tabindex="-1" data-value="gold-light" aria-selected="false">ゴールド (ライト)</li>
+    <li class="theme-select-option" role="option" tabindex="-1" data-value="gold-dark" aria-selected="false">ゴールド (ダーク)</li>
+  </ul>
+</div>
+{{end}}
+
+{{define "flashes"}}
+{{range .Flashes}}
+<div class="alert alert-success">{{.}}</div>
+{{end}}
+{{end}}
+
+{{define "public-nav"}}
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <span>OpenTheWindow</span>
+    </div>
+    {{template "theme-toggle" .}}
+  </div>
+</header>
+{{end}}
+
+{{define "admin-nav"}}
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <span>OpenTheWindow</span>
+    </div>
+    <nav class="topbar-nav">
+      <a class="button button-sm" href="/admin">記録</a>
+      <a class="button button-sm" href="/admin/notes">日次メモ</a>
+      <a class="button button-sm" href="/admin/categories">カテゴリ</a>
+      <a class="button button-sm" href="/admin/settings">設定</a>
+      <a class="button button-sm" href="/" target="_blank" rel="noopener">公開ページ</a>
+      <form method="post" action="/admin/logout">
+        {{.CSRFField}}
+        <button type="submit" class="button button-sm">ログアウト</button>
+      </form>
+      {{template "theme-toggle" .}}
+    </nav>
+  </div>
+</header>
+{{end}}
+
+{{define "public-footer"}}
+<footer class="footer">
+  <div class="container">
+    <span>Updated {{.Dashboard.GeneratedAt.Format "2006-01-02 15:04 MST"}}</span>
+  </div>
+</footer>
+{{end}}
+
+{{define "admin-footer"}}
+<footer class="footer">
+  <div class="container">
+    <span>OpenTheWindow Admin</span>
+  </div>
+</footer>
+{{end}}

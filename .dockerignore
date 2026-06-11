@@ -1,0 +1,14 @@
+# 実secretやローカルDBをビルドコンテキスト（builderステージのレイヤー）に
+# 含めない。リモートビルドを行うPaaS等も同じビルドコンテキストを使用する。
+.env
+.env.*
+!.env.example
+
+data/
+*.db
+*.db-*
+
+.git/
+*.test
+*.out
+coverage.txt

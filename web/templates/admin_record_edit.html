@@ -1,0 +1,63 @@
+{{define "admin_record_edit"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+{{template "admin-nav" .}}
+<main class="main">
+  <div class="container">
+    <div class="page-header">
+      <h1>記録の編集</h1>
+    </div>
+
+    {{template "flashes" .}}
+
+    <section class="card">
+      <form method="post" action="/admin/records/{{.Record.ID}}">
+        {{.CSRFField}}
+        <div class="form-grid">
+          <div class="field">
+            <label for="study_date">学習日</label>
+            <input class="input" type="date" id="study_date" name="study_date" value="{{.Record.StudyDate}}" required>
+          </div>
+          <div class="field">
+            <label for="category_id">カテゴリ</label>
+            <select class="select" id="category_id" name="category_id" required>
+              {{range .Categories}}
+              <option value="{{.ID}}"{{if eq .ID $.Record.CategoryID}} selected{{end}}>{{.Name}}{{if .IsArchived}}（アーカイブ済み）{{end}}</option>
+              {{end}}
+            </select>
+          </div>
+          <div class="field">
+            <label for="hours">時間</label>
+            <input class="input" type="number" id="hours" name="hours" min="0" max="23" value="{{.Hours}}" required>
+          </div>
+          <div class="field">
+            <label for="minutes">分</label>
+            <input class="input" type="number" id="minutes" name="minutes" min="0" max="59" value="{{.Minutes}}" required>
+          </div>
+        </div>
+        <div class="field field-mt">
+          <label for="note">メモ</label>
+          <textarea class="input" id="note" name="note" maxlength="500">{{.Record.Note}}</textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">保存する</button>
+          <a class="button" href="/admin">キャンセル</a>
+        </div>
+      </form>
+      <div class="form-actions">
+        <form method="post" action="/admin/records/{{.Record.ID}}/delete">
+          {{.CSRFField}}
+          <button type="submit" class="button button-danger">この記録を削除する</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+{{template "admin-footer" .}}
+</body>
+</html>
+{{end}}

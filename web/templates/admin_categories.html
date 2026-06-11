@@ -1,0 +1,131 @@
+{{define "admin_categories"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+{{template "admin-nav" .}}
+<main class="main">
+  <div class="container">
+    <div class="page-header">
+      <h1>カテゴリ</h1>
+      <p>学習カテゴリを管理します。アーカイブしたカテゴリは過去の記録に残ります。</p>
+    </div>
+
+    {{template "flashes" .}}
+
+    <section class="card">
+      <div class="card-header">
+        <h2>カテゴリを追加</h2>
+      </div>
+      <form method="post" action="/admin/categories">
+        {{.CSRFField}}
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">名前</label>
+            <input class="input" type="text" id="name" name="name" maxlength="50" required>
+          </div>
+          <div class="field">
+            <label id="color-new-label">カラー</label>
+            <div class="color-picker-dropdown" data-color-picker>
+              <button type="button" class="color-picker-trigger" aria-haspopup="true" aria-expanded="false" title="カラーを選択">
+                <span class="color-picker-preview" style="background-color: {{index $.PresetColors 0}};"></span>
+                <span class="color-picker-icon" aria-hidden="true"></span>
+              </button>
+              <div class="color-picker-menu" hidden>
+                <div class="color-picker-grid" role="radiogroup" aria-labelledby="color-new-label">
+                  {{range $i, $c := $.PresetColors}}
+                  <input class="color-radio" type="radio" id="color-new-{{$i}}" name="color" value="{{$c}}" aria-label="カラー {{$c}}"{{if eq $i 0}} checked{{end}}>
+                  <label class="color-swatch" for="color-new-{{$i}}" style="background-color: {{$c}};" title="{{$c}}"></label>
+                  {{end}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">追加する</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>カテゴリ一覧</h2>
+      </div>
+      {{if .Categories}}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>カテゴリ</th>
+              <th>状態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Categories}}
+            <tr>
+              <td>
+                <form method="post" action="/admin/categories/{{.ID}}" class="table-actions">
+                  {{$.CSRFField}}
+                  {{$current := .Color}}
+                  {{$catID := .ID}}
+                  <div class="color-picker-dropdown color-picker-dropdown-sm" data-color-picker>
+                    <button type="button" class="color-picker-trigger" aria-haspopup="true" aria-expanded="false" title="カラーを選択">
+                      <span class="color-picker-preview" style="background-color: {{$current}};"></span>
+                      <span class="color-picker-icon" aria-hidden="true"></span>
+                    </button>
+                    <div class="color-picker-menu" hidden>
+                      <div class="color-picker-grid" role="radiogroup" aria-label="カラー">
+                        {{range $i, $c := $.PresetColors}}
+                        <input class="color-radio" type="radio" id="color-{{$catID}}-{{$i}}" name="color" value="{{$c}}" aria-label="カラー {{$c}}"{{if eq $c $current}} checked{{end}}>
+                        <label class="color-swatch" for="color-{{$catID}}-{{$i}}" style="background-color: {{$c}};" title="{{$c}}"></label>
+                        {{end}}
+                        {{if not (containsString $.PresetColors $current)}}
+                        <input class="color-radio" type="radio" id="color-{{$catID}}-custom" name="color" value="{{$current}}" aria-label="カラー {{$current}}（現在の色）" checked>
+                        <label class="color-swatch" for="color-{{$catID}}-custom" style="background-color: {{$current}};" title="{{$current}}（現在の色）"></label>
+                        {{end}}
+                      </div>
+                    </div>
+                  </div>
+                  <input class="input input-name" type="text" name="name" value="{{.Name}}" maxlength="50" required>
+                  <button type="submit" class="button button-sm">保存</button>
+                </form>
+              </td>
+              <td>
+                {{if .IsArchived}}
+                <span class="tag tag-archived">アーカイブ済み</span>
+                {{else}}
+                <span class="tag">有効</span>
+                {{end}}
+              </td>
+              <td>
+                {{if .IsArchived}}
+                <form method="post" action="/admin/categories/{{.ID}}/restore">
+                  {{$.CSRFField}}
+                  <button type="submit" class="button button-sm">復元</button>
+                </form>
+                {{else}}
+                <form method="post" action="/admin/categories/{{.ID}}/archive">
+                  {{$.CSRFField}}
+                  <button type="submit" class="button button-sm button-danger">アーカイブ</button>
+                </form>
+                {{end}}
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <p class="chart-empty">カテゴリがありません。</p>
+      {{end}}
+    </section>
+  </div>
+</main>
+{{template "admin-footer" .}}
+</body>
+</html>
+{{end}}

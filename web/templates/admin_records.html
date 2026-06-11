@@ -1,0 +1,128 @@
+{{define "admin_records"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+{{template "admin-nav" .}}
+<main class="main">
+  <div class="container">
+    <div class="page-header">
+      <span class="eyebrow">{{.Today}}</span>
+      <h1>学習記録</h1>
+      <p>毎日の学習を記録しましょう。</p>
+    </div>
+
+    {{template "flashes" .}}
+
+    <section class="card">
+      <div class="card-header">
+        <h2>記録を追加</h2>
+      </div>
+      {{if .ActiveCategories}}
+      <form method="post" action="/admin/records">
+        {{.CSRFField}}
+        <div class="form-grid">
+          <div class="field">
+            <label for="study_date">学習日</label>
+            <input class="input" type="date" id="study_date" name="study_date" value="{{.Today}}" required>
+          </div>
+          <div class="field">
+            <div class="label-wrapper">
+              <label for="category_id">カテゴリ</label>
+              <a href="/admin/categories" class="label-link">カテゴリを追加・管理</a>
+            </div>
+            <select class="select" id="category_id" name="category_id" required>
+              {{range .ActiveCategories}}
+              <option value="{{.ID}}">{{.Name}}</option>
+              {{end}}
+            </select>
+          </div>
+          <div class="field">
+            <label for="hours">時間</label>
+            <input class="input" type="number" id="hours" name="hours" min="0" max="23" value="0" required>
+          </div>
+          <div class="field">
+            <label for="minutes">分</label>
+            <input class="input" type="number" id="minutes" name="minutes" min="0" max="59" value="0" required>
+          </div>
+        </div>
+        <div class="field field-mt">
+          <label for="note">メモ</label>
+          <textarea class="input" id="note" name="note" maxlength="500" placeholder="任意"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">追加する</button>
+        </div>
+      </form>
+      {{else}}
+      <p class="chart-empty">利用できるカテゴリがありません。先に<a href="/admin/categories">カテゴリ</a>を作成してください。</p>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>記録一覧</h2>
+        <form method="get" action="/admin" class="form-grid filter-form">
+          <div class="field">
+            <select class="select" name="category_id">
+              <option value="0">すべてのカテゴリ</option>
+              {{range .Categories}}
+              <option value="{{.ID}}"{{if eq .ID $.SelectedCategory}} selected{{end}}>{{.Name}}{{if .IsArchived}}（アーカイブ済み）{{end}}</option>
+              {{end}}
+            </select>
+          </div>
+          <button type="submit" class="button button-sm">絞り込む</button>
+        </form>
+      </div>
+
+      {{if .Records}}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>学習日</th>
+              <th>カテゴリ</th>
+              <th>時間</th>
+              <th>メモ</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Records}}
+            <tr>
+              <td>{{.StudyDate}}</td>
+              <td><span class="category-color" style="background-color: {{.CategoryColor}};"></span>{{.CategoryName}}</td>
+              <td>{{formatMinutes (toMinutes .DurationSeconds)}}</td>
+              <td class="note">{{.Note}}</td>
+              <td class="table-actions">
+                <a class="button button-sm" href="/admin/records/{{.ID}}/edit">編集</a>
+                <form method="post" action="/admin/records/{{.ID}}/delete">
+                  {{$.CSRFField}}
+                  <button type="submit" class="button button-sm button-danger">削除</button>
+                </form>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <p class="chart-empty">記録がありません。</p>
+      {{end}}
+
+      {{if gt .TotalPages 1}}
+      <div class="pagination">
+        {{range $p := seq 1 .TotalPages}}
+        <a class="button button-sm" aria-current="{{if eq $p $.Page}}true{{else}}false{{end}}" href="{{recordsPageURL $p $.SelectedCategory}}">{{$p}}</a>
+        {{end}}
+      </div>
+      {{end}}
+    </section>
+  </div>
+</main>
+{{template "admin-footer" .}}
+</body>
+</html>
+{{end}}

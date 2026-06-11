@@ -1,0 +1,2 @@
+ALTER TABLE settings ADD COLUMN api_enabled INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE settings ADD COLUMN api_allowed_origins TEXT NOT NULL DEFAULT '';

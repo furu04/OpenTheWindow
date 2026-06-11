@@ -1,0 +1,37 @@
+[Unit]
+Description=OpenTheWindow study log server
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=openthewindow
+EnvironmentFile=/etc/openthewindow/openthewindow.env
+Environment=DB_PATH=/var/lib/openthewindow/openthewindow.db
+ExecStart=/usr/local/bin/openthewindow-server
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

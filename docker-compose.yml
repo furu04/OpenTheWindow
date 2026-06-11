@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - app-data:/data
+    expose:
+      - "8080"
+    # デバッグ等でTLSを介さず直接アクセスしたい場合のみ、一時的に以下を有効化する。
+    # その場合 SESSION_SECURE=true（既定）だとCookieにSecure属性が付くため
+    # HTTPでのログインは失敗する（意図通り）。動作確認時は SESSION_SECURE=false を
+    # 併用するか、Caddy経由（https://）でアクセスすること。
+    # ports:
+    #   - "8080:8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # リポジトリ直下の .env の APP_DOMAIN を Caddyfile の {$APP_DOMAIN} へ展開する。
+      - APP_DOMAIN=${APP_DOMAIN:?APP_DOMAIN is not set in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:

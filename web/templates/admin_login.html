@@ -1,0 +1,43 @@
+{{define "admin_login"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+<div class="theme-toggle-floating">
+  {{template "theme-toggle" .}}
+</div>
+<div class="login-shell">
+  <div class="card login-card">
+    <div class="hero-identity">
+      <span class="eyebrow">OpenTheWindow Admin</span>
+      <h1 class="hero-name">ログイン</h1>
+    </div>
+    {{if .SetupRequired}}
+    <div class="alert alert-error">管理者アカウントが未設定です。サーバー起動時のログに出力されたセットアップURLからアカウントを作成してください。</div>
+    {{end}}
+    {{if .Error}}
+    <div class="alert alert-error">{{.Error}}</div>
+    {{end}}
+    <form method="post" action="/admin/login">
+      {{.CSRFField}}
+      <div class="form-grid">
+        <div class="field">
+          <label for="username">ユーザー名</label>
+          <input class="input" type="text" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">パスワード</label>
+          <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">ログイン</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
+{{end}}

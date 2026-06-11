@@ -1,0 +1,12 @@
+# OpenTheWindow をHTTPS経由で公開するためのリバースプロキシ設定。
+#
+# {$APP_DOMAIN} は docker-compose.yml の environment 経由で渡される（.envのAPP_DOMAIN）。
+#
+# - 公開ドメイン（例: study.example.com）を指定した場合、CaddyはACME（Let's Encrypt）で
+#   自動的に証明書を取得・更新する。事前にDNSが本ホストを指し、80/443番ポートが
+#   インターネットから到達可能であること。
+# - ローカル動作確認のみであれば APP_DOMAIN=localhost とすることで、Caddyの内蔵CAによる
+#   自己署名証明書でHTTPS化できる（ブラウザには警告が表示されるが動作確認には十分）。
+{$APP_DOMAIN} {
+	reverse_proxy app:8080
+}

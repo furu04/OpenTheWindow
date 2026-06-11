@@ -1,0 +1,48 @@
+{{define "admin_setup"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+<div class="theme-toggle-floating">
+  {{template "theme-toggle" .}}
+</div>
+<div class="login-shell">
+  <div class="card login-card">
+    <div class="hero-identity">
+      <span class="eyebrow">OpenTheWindow Admin</span>
+      <h1 class="hero-name">初期セットアップ</h1>
+      <p class="hero-tagline">管理者アカウントを作成してください。</p>
+    </div>
+    {{if .Error}}
+    <div class="alert alert-error">{{.Error}}</div>
+    {{end}}
+    <form method="post" action="/admin/setup">
+      {{.CSRFField}}
+      <input type="hidden" name="token" value="{{.Token}}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="username">ユーザー名</label>
+          <input class="input" type="text" id="username" name="username" value="{{.Username}}" autocomplete="username" required>
+          <p class="hint">英数字と . _ @ - のみ、64文字以内。</p>
+        </div>
+        <div class="field">
+          <label for="password">パスワード</label>
+          <input class="input" type="password" id="password" name="password" autocomplete="new-password" required>
+          <p class="hint">8文字以上で入力してください。</p>
+        </div>
+        <div class="field">
+          <label for="password_confirm">パスワード（確認）</label>
+          <input class="input" type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" required>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">作成してログイン</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
+{{end}}

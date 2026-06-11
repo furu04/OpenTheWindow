@@ -1,0 +1,4 @@
+ALTER TABLE settings ADD COLUMN admin_username TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN admin_password_hash TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN session_secret TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN csrf_secret TEXT NOT NULL DEFAULT '';

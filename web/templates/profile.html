@@ -1,0 +1,130 @@
+{{define "profile"}}
+<!doctype html>
+<html lang="ja">
+<head>
+{{template "head" .}}
+</head>
+<body>
+{{template "public-nav" .}}
+<main class="main">
+  <div class="container">
+    <section class="card hero {{if .Dashboard.IsShame}}is-shame{{end}}">
+      <div class="hero-identity">
+        <span class="eyebrow">{{.Dashboard.Today}}</span>
+        <h1 class="hero-name">{{if .Dashboard.DisplayName}}{{.Dashboard.DisplayName}}{{else}}名称未設定{{end}}の学習記録</h1>
+        <div class="hero-meta">
+          {{if gt .Dashboard.CurrentStreak 0}}
+          <span class="badge badge-streak">連続学習 {{.Dashboard.CurrentStreak}} 日</span>
+          {{end}}
+          {{if .Dashboard.Achieved}}
+          <span class="badge badge-achieved">本日の目標達成</span>
+          {{else if .Dashboard.IsShame}}
+          <span class="badge badge-shame">本日まだ 0 分</span>
+          {{end}}
+          <span class="badge">最長ストリーク {{.Dashboard.LongestStreak}} 日</span>
+        </div>
+
+        <div class="stat-figure">
+          <span class="stat-number {{if .Dashboard.IsShame}}is-zero{{else if .Dashboard.Achieved}}is-achieved{{end}}">{{.Dashboard.TodayMinutes}}</span>
+          <span class="stat-unit">分 / 本日</span>
+        </div>
+
+        {{if gt .Dashboard.TargetMinutes 0}}
+        <div>
+          <div class="progress-track">
+            <div class="progress-fill {{if .Dashboard.Achieved}}is-achieved{{end}}" style="width: {{percent .Dashboard.TodayMinutes .Dashboard.TargetMinutes}}%;"></div>
+          </div>
+          <div class="progress-label">
+            <span>目標 {{.Dashboard.TargetMinutes}} 分</span>
+            <span>{{percent .Dashboard.TodayMinutes .Dashboard.TargetMinutes}}%</span>
+          </div>
+        </div>
+        {{end}}
+
+        <div class="share-actions">
+          <a class="button button-primary" href="https://x.com/intent/post?text={{.ShareText | urlquery}}&amp;url={{.Meta.CanonicalURL | urlquery}}" target="_blank" rel="noopener noreferrer">
+            Xで共有する
+          </a>
+        </div>
+      </div>
+
+      <div class="today-breakdown">
+        {{range .Dashboard.TodayByCategory}}
+        {{if gt .Minutes 0}}
+        <div class="breakdown-row">
+          <span class="dot" style="background-color: {{.CategoryColor}};"></span>
+          <span class="name">{{.CategoryName}}</span>
+          <span class="value">{{formatMinutes .Minutes}}</span>
+        </div>
+        {{end}}
+        {{end}}
+        {{if eq .Dashboard.TodayMinutes 0}}
+        <div class="breakdown-row">
+          <span class="name">本日の記録はまだありません。</span>
+        </div>
+        {{end}}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>この30日のタイムライン</h2>
+      </div>
+      <ol class="timeline">
+        {{range .Dashboard.Timeline}}
+        <li class="timeline-row {{if .IsZero}}is-zero{{end}}">
+          <div class="timeline-head">
+            <span class="timeline-date">{{.Label}}</span>
+            <span class="timeline-minutes">{{if .IsZero}}0分{{else}}{{formatMinutes .Minutes}}{{end}}</span>
+          </div>
+          {{if not .IsZero}}
+          <div class="timeline-cats">
+            {{range .ByCategory}}
+            {{if gt .Minutes 0}}
+            <span class="timeline-cat"><span class="dot" style="background-color: {{.CategoryColor}};"></span>{{.CategoryName}} {{formatMinutes .Minutes}}</span>
+            {{end}}
+            {{end}}
+          </div>
+          {{end}}
+          {{if .HasNote}}
+          <p class="timeline-note">{{.Note}}</p>
+          {{end}}
+        </li>
+        {{end}}
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>学習時間の推移</h2>
+        <div class="tabs" role="tablist" aria-label="集計期間の切り替え">
+          <button class="tab" id="tab-daily" role="tab" aria-selected="true" aria-controls="panel-daily" tabindex="0" data-target="daily">日別</button>
+          <button class="tab" id="tab-weekly" role="tab" aria-selected="false" aria-controls="panel-weekly" tabindex="-1" data-target="weekly">週別</button>
+          <button class="tab" id="tab-monthly" role="tab" aria-selected="false" aria-controls="panel-monthly" tabindex="-1" data-target="monthly">月別</button>
+        </div>
+      </div>
+
+      <div class="chart-panel is-active" id="panel-daily" role="tabpanel" aria-labelledby="tab-daily" tabindex="0">
+        <svg class="chart" id="chart-daily" viewBox="0 0 800 240"></svg>
+      </div>
+      <div class="chart-panel" id="panel-weekly" role="tabpanel" aria-labelledby="tab-weekly" tabindex="0">
+        <svg class="chart" id="chart-weekly" viewBox="0 0 800 240"></svg>
+      </div>
+      <div class="chart-panel" id="panel-monthly" role="tabpanel" aria-labelledby="tab-monthly" tabindex="0">
+        <svg class="chart" id="chart-monthly" viewBox="0 0 800 240"></svg>
+      </div>
+
+      <div class="legend">
+        {{range .Dashboard.Categories}}
+        <span class="legend-item"><span class="dot" style="background-color: {{.Color}};"></span>{{.Name}}</span>
+        {{end}}
+      </div>
+    </section>
+  </div>
+</main>
+{{template "public-footer" .}}
+<script type="application/json" id="stats-data">{{.StatsData}}</script>
+<script src="/static/js/charts.js"></script>
+</body>
+</html>
+{{end}}
